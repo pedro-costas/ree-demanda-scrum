@@ -227,6 +227,9 @@ class AppController:
             "trained_rows": int(result.get("trained_rows", 0)),
             "retrain_history": history,
         }
+        for optional_key in ("hyperparameters", "time_step", "target_variable"):
+            if optional_key in result and result[optional_key] is not None:
+                metadata[optional_key] = result[optional_key]
 
         return self.repository.save(
             model=result["best_model"],

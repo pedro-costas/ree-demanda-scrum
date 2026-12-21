@@ -11,11 +11,18 @@ from typing import Any
 import joblib
 
 DEFAULT_MODELS_FOLDER: Path = Path("saved_models")
+DEFAULT_TIME_STEP: str = "5 min"
+DEFAULT_TARGET_VARIABLE: str = "Real"
 _INVALID_NAME_PATTERN = re.compile(r"[^A-Za-z0-9_-]+")
 
 
 def _to_json_serializable(value: Any) -> Any:
     """Convierte recursivamente valores a tipos nativos serializables en JSON.
+
+    Normaliza colecciones, escalares de NumPy, fechas y rutas. Cualquier objeto
+    no primitivo (como estimadores o transformadores dentro de un ``Pipeline``
+    de scikit-learn) se convierte de forma segura a su representación textual
+    con ``repr`` para evitar errores al ejecutar ``json.dump``.
 
     Args:
         value: Objeto o estructura anidada a normalizar.
@@ -23,17 +30,53 @@ def _to_json_serializable(value: Any) -> Any:
     Returns:
         Any: Representación compatible con ``json.dump``.
     """
+    if value is None or type(value) in (bool, int, float, str):
+        return value
     if isinstance(value, dict):
         return {str(k): _to_json_serializable(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, (list, tuple, set)):
         return [_to_json_serializable(item) for item in value]
     if isinstance(value, datetime):
         return value.isoformat()
     if isinstance(value, Path):
         return str(value)
     if hasattr(value, "item") and callable(value.item):
-        return value.item()
-    return value
+        try:
+            return _to_json_serializable(value.item())
+        except (TypeError, ValueError):
+            pass
+    if hasattr(value, "tolist") and callable(value.tolist):
+        try:
+            return _to_json_serializable(value.tolist())
+        except (TypeError, ValueError):
+            pass
+    return repr(value)
+
+
+def _extract_hyperparameters(model: Any) -> dict[str, Any]:
+    """Extrae de forma segura los hiperparámetros de un modelo entrenado.
+
+    Args:
+        model: Objeto modelo (por ejemplo, estimador o ``Pipeline`` de
+            scikit-learn).
+
+    Returns:
+        dict[str, Any]: Diccionario de hiperparámetros serializables en JSON,
+        o diccionario vacío si el modelo no expone ``get_params()``.
+    """
+    if (
+        model is None
+        or not hasattr(model, "get_params")
+        or not callable(model.get_params)
+    ):
+        return {}
+    try:
+        params = model.get_params()
+    except Exception:
+        return {}
+    if isinstance(params, dict):
+        return _to_json_serializable(params)
+    return {}
 
 
 class ModelRepository:
@@ -107,7 +150,9 @@ class ModelRepository:
 
         Serializa el modelo con ``joblib.dump`` en ``<model_name>.joblib`` y
         escribe ``<model_name>.json`` con los campos estándar del contrato de
-        persistencia.
+        persistencia, incluyendo ``time_step``, ``target_variable`` e
+        ``hyperparameters`` (extraídos automáticamente desde ``get_params()``
+        si no se proporcionan en ``metadata``).
 
         Args:
             model: Objeto modelo entrenado serializable con ``joblib``.
@@ -129,6 +174,11 @@ class ModelRepository:
         if retrain_history is None:
             retrain_history = []
 
+        if "hyperparameters" in metadata and metadata["hyperparameters"] is not None:
+            hyperparameters = _to_json_serializable(metadata["hyperparameters"])
+        else:
+            hyperparameters = _extract_hyperparameters(model)
+
         payload: dict[str, Any] = {
             "model_name": safe_name,
             "saved_at": datetime.now(timezone.utc).isoformat(),
@@ -140,6 +190,11 @@ class ModelRepository:
                 str(col) for col in metadata.get("feature_columns", [])
             ],
             "trained_rows": int(metadata.get("trained_rows", 0)),
+            "time_step": str(metadata.get("time_step") or DEFAULT_TIME_STEP),
+            "target_variable": str(
+                metadata.get("target_variable") or DEFAULT_TARGET_VARIABLE
+            ),
+            "hyperparameters": hyperparameters,
             "retrain_history": _to_json_serializable(list(retrain_history)),
         }
 

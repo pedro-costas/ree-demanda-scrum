@@ -152,6 +152,20 @@ class AppController:
         summary = get_dataset_summary(df)
         return df, summary
 
+    def obtener_modelos_disponibles(self) -> list[str]:
+        """Devuelve la lista de modelos soportados por la estrategia activa.
+
+        Returns:
+            list[str]: Nombres de algoritmos disponibles para entrenamiento.
+        """
+        trainer = self._get_trainer()
+        available = getattr(
+            trainer,
+            "AVAILABLE_MODELS",
+            ["LinearRegression", "Ridge", "RandomForest", "HistGradientBoosting"],
+        )
+        return [str(name) for name in available]
+
     def entrenar_y_optimizar(
         self,
         df: pd.DataFrame,

@@ -1,0 +1,17 @@
+# Contexto interno de trabajo
+CONTEXTO_ANTIGRAVITY.md
+
+# Entornos virtuales y cachés de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Artefactos de modelos entrenados
+saved_models/*.joblib
+saved_models/*.json
+!saved_models/.gitkeep

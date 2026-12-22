@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"
+markers = [
+    "integration: pruebas de integración extremo a extremo y de interfaz Streamlit con datasets reales",
+]

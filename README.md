@@ -62,6 +62,7 @@ Tras arrancar el servidor, la aplicación se abrirá automáticamente en el nave
 
 > *Pendiente de completar por Persona 3 (Interfaz gráfica y visualización) con el flujo paso a paso y las capturas de pantalla alojadas en `docs/img/`.*
 
+
 ## 2. Manual de usuario
 
 La aplicación web en Streamlit (`src/ui/app.py`) está integrada en `develop` con `AppController` y utiliza `Scattergl` en Plotly para mantener fluidez en series temporales de gran volumen.
@@ -85,3 +86,17 @@ Revisa la gráfica *Real vs Predicción* en el tramo de validación y guarda el 
 Selecciona un modelo guardado, comprueba sus métricas e hiperparámetros y sube un nuevo CSV para predecir o reentrenar comparando el resultado.
 
 ![Cargar y reentrenar modelo](docs/img/04_guardar_cargar_reentrenar.png)
+
+## 3. Pruebas automatizadas e Integración Continua (CI)
+
+### 3.1 Estructura de la suite de pruebas (Pytest)
+- Pruebas unitarias (-m "not integration"): test_loader.py, test_persistence.py, test_features.py y test_trainer.py.
+- Pruebas de integración y UI (-m "integration"): test_integration_pipeline.py (ciclo completo con datasets reales de REE) y test_ui_streamlit.py (AppTest de Streamlit).
+
+### 3.2 Ejecución local de pruebas y cobertura
+    PYTHONPATH=. python3 -m pytest --cov=src --cov-report=term-missing
+    PYTHONPATH=. python3 -m pytest -m "not integration" -v
+    PYTHONPATH=. python3 -m pytest -m "integration" -v
+
+### 3.3 Integración Continua con GitHub Actions
+Cada push o pull_request sobre las ramas develop y main ejecuta .github/workflows/ci.yml con dos jobs en paralelo: unit-tests (con cobertura) e integration-tests.

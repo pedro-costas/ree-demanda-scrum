@@ -62,6 +62,31 @@ Tras arrancar el servidor, la aplicación se abrirá automáticamente en el nave
 
 > *Pendiente de completar por Persona 3 (Interfaz gráfica y visualización) con el flujo paso a paso y las capturas de pantalla alojadas en `docs/img/`.*
 
+
+## 2. Manual de usuario
+
+La aplicación web en Streamlit (`src/ui/app.py`) está integrada en `develop` con `AppController` y utiliza `Scattergl` en Plotly para mantener fluidez en series temporales de gran volumen.
+
+### 2.1. Exploración y carga de datos
+Sube un CSV de demanda (o activa el dataset de ejemplo si está disponible), revisa los KPIs y filtra el rango de fechas para inspeccionar *Demanda Real vs Prevista vs Programada*.
+
+![Carga de datos y exploración](docs/img/01_carga_datos.png)
+
+### 2.2. Entrenamiento y comparación de modelos
+Selecciona los algoritmos a evaluar, ajusta la proporción de validación temporal (o activa la validación por ventana móvil) y lanza el entrenamiento para consultar el modelo ganador, las métricas (`MAE`, `RMSE`, `MAPE`) y la tabla comparativa.
+
+![Entrenamiento y métricas](docs/img/02_entrenamiento_metricas.png)
+
+### 2.3. Predicción y guardado del modelo
+Revisa la gráfica *Real vs Predicción* en el tramo de validación y guarda el modelo optimizado con el nombre deseado.
+
+![Gráfica de predicción y guardado](docs/img/03_grafica_prediccion.png)
+
+### 2.4. Carga y reentrenamiento
+Selecciona un modelo guardado, comprueba sus métricas e hiperparámetros y sube un nuevo CSV para predecir o reentrenar comparando el resultado.
+
+![Cargar y reentrenar modelo](docs/img/04_guardar_cargar_reentrenar.png)
+
 ## 3. Pruebas automatizadas e Integración Continua (CI)
 
 ### 3.1 Estructura de la suite de pruebas (Pytest)

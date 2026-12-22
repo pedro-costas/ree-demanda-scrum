@@ -1,11 +1,15 @@
-# Contexto interno de trabajo
+# Contexto y borradores internos de trabajo
 CONTEXTO_ANTIGRAVITY.md
+BORRADOR_MEMORIA_PEDRO.md
+BORRADOR_MEMORIA_P5_PEDRO.md
 
 # Entornos virtuales y cachés de Python
 .venv/
 venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.coverage
 
 # Sistema operativo
 .DS_Store
